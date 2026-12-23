@@ -2,7 +2,7 @@
 
 最近在设计一个沙箱服务，neon 给我的设计图如下
 
-![](assets/design-a-sandbox-service/system-architecture.svg)
+![](./assets/design-a-sandbox-service/system-architecture.svg)
 
 可以明显的看出这个 sandbox 属于 control-plane/worker 架构，control-plane 负责调度协调，worker 负责执行。这让我们很容易联想到 k8s ，但是实际上是有不同的需求，实现思路会有根本差异，我们会在后续讨论到。
 
@@ -170,7 +170,7 @@ curl --unix-socket /tmp/fc.sock -X PUT http://localhost/actions \
 
 AI 画的架构图如下（firecracker 的文档里实在没找到比较好看的架构图）
 
-![Firecracker 内部架构与隔离边界](assets/design-a-sandbox-service/firecracker-architecture.svg)
+![Firecracker 内部架构与隔离边界](./assets/design-a-sandbox-service/firecracker-architecture.svg)
 
 从最中心开始说，firecracker 的线程模型是 1+1+n：有一个 API 线程负责处理控制面 HTTP 请求，单独拆开是为了避免影响 vmm 核心逻辑的效率；第二个是 vmm 线程，内部跑着一个基于 epoll 的事件循环，负责 firecracker 的核心逻辑，具体结构待会展开说明；第三类是 vcpu 线程，每一个 vcpu 线程就是虚拟机中的一核虚拟 CPU。
 
@@ -318,7 +318,7 @@ Kata 最大的好处是同时支持 Firecracker（`kata-fc`）、Cloud Hyperviso
 
 上面这些判断都是“硬性的”，或者说 “排除绝对不可能部署的节点”，这样的判断规则是很简单的，真正的战场在于剩下可用节点里怎么选。我们先看下面三组具体的集群状态和可能的选择策略
 
-![](assets/design-a-sandbox-service/scheduling-strategies.svg)
+![](./assets/design-a-sandbox-service/scheduling-strategies.svg)
 
 看 **A 组**，A1负载高，A2 、A3 几乎空闲，如果这三台是你自建的固定物理机，反正 24 小时开着，我们当然希望把压力摊薄、减少沙箱之间的邻居干扰，这时就应该走**均衡打散（Spread）**，选 A2；但如果你的节点池跑在按量计费的云主机上，或者想把空闲机器关机省电，那反过来应该走**集中装箱（Bin-packing）**，继续往 A1 里塞，直到 A1 逼近水位阈值再去唤醒 A2。
 
