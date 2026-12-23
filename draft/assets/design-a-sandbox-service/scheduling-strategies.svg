@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="668" viewBox="0 0 980 668" role="img" aria-labelledby="sched-title sched-desc">
+  <title id="sched-title">同一集群状态下的不同调度选择</title>
+  <desc id="sched-desc">展示 A、B、C 三组节点状态（负载不均、CPU 与内存错配、缓存与余量冲突），说明面对同一组候选节点，不同调度策略会选出完全不同的目标机器。</desc>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .sc-canvas { fill: #161B22; }
+      .sc-title { fill: #E6EDF3; }
+      .sc-text { fill: #E6EDF3; }
+      .sc-muted { fill: #9BA7B4; }
+      .sc-row-blue { fill: #1A2430; stroke: #4E7296; }
+      .sc-row-purple { fill: #211C28; stroke: #7D6C8B; }
+      .sc-row-teal { fill: #172628; stroke: #4F858A; }
+      .sc-card { fill: #1F2630; stroke: #475464; }
+      .sc-card-hi-teal { fill: #1B2D2F; stroke: #5E9EA3; }
+      .sc-track { fill: #2E3845; }
+      .sc-strat { fill: #1F2630; stroke: #4C5B6E; }
+      .sc-badge-blue { fill: #1E3247; stroke: #7AA6CE; }
+      .sc-badge-blue-txt { fill: #9AC2E6; }
+      .sc-badge-purple { fill: #2C2338; stroke: #A895B8; }
+      .sc-badge-purple-txt { fill: #C5B3D6; }
+      .sc-badge-teal { fill: #1B3336; stroke: #76B2B7; }
+      .sc-badge-teal-txt { fill: #96CED3; }
+      .sc-blue-accent { fill: #8AB6DF; }
+      .sc-purple-accent { fill: #B6A4C7; }
+      .sc-teal-accent { fill: #85C0C5; }
+      .sc-green-accent { fill: #6BBF96; }
+      .sc-bar-low { fill: #4E9A74; }
+      .sc-bar-mid { fill: #6291BC; }
+      .sc-bar-high { fill: #C9973A; }
+      .sc-arrow { stroke: #8B9BB0; }
+      .sc-arrow-head { fill: #8B9BB0; }
+    }
+  </style>
+  <defs>
+    <marker id="sc-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#64748B" class="sc-arrow-head" />
+    </marker>
+  </defs>
+
+  <rect width="980" height="668" fill="#FFFFFF" class="sc-canvas" />
+  <text x="32" y="40" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="22" font-weight="600" fill="#25313A" class="sc-title">同一集群状态下的不同调度选择</text>
+
+  <!-- ==================== A 组：负载不均 ==================== -->
+  <rect x="32" y="64" width="916" height="180" rx="8" fill="#EEF3F8" stroke="#426B91" stroke-width="1.4" class="sc-row-blue" />
+  <text x="94" y="148" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="17" font-weight="700" fill="#426B91" class="sc-blue-accent">A 组</text>
+  <text x="94" y="170" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">负载不均</text>
+
+  <!-- A1 -->
+  <rect x="156" y="84" width="164" height="140" rx="6" fill="#FFFFFF" stroke="#B7C8DA" stroke-width="1.2" class="sc-card" />
+  <text x="170" y="108" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="700" fill="#25313A" class="sc-text">A1</text>
+  <text x="170" y="132" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">CPU</text>
+  <text x="306" y="132" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#25313A" class="sc-text">60%</text>
+  <rect x="170" y="138" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="170" y="138" width="82" height="8" rx="4" fill="#426B91" class="sc-bar-mid" />
+  <text x="170" y="168" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">内存</text>
+  <text x="306" y="168" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#25313A" class="sc-text">60%</text>
+  <rect x="170" y="174" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="170" y="174" width="82" height="8" rx="4" fill="#426B91" class="sc-bar-mid" />
+  <text x="170" y="206" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52616D" class="sc-muted">已有一定负载</text>
+
+  <!-- A2 -->
+  <rect x="334" y="84" width="164" height="140" rx="6" fill="#FFFFFF" stroke="#B7C8DA" stroke-width="1.2" class="sc-card" />
+  <text x="348" y="108" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="700" fill="#25313A" class="sc-text">A2</text>
+  <text x="348" y="132" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">CPU</text>
+  <text x="484" y="132" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#25313A" class="sc-text">5%</text>
+  <rect x="348" y="138" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="348" y="138" width="10" height="8" rx="4" fill="#327354" class="sc-bar-low" />
+  <text x="348" y="168" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">内存</text>
+  <text x="484" y="168" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#25313A" class="sc-text">5%</text>
+  <rect x="348" y="174" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="348" y="174" width="10" height="8" rx="4" fill="#327354" class="sc-bar-low" />
+  <text x="348" y="206" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52616D" class="sc-muted">近乎空闲</text>
+
+  <!-- A3 -->
+  <rect x="512" y="84" width="164" height="140" rx="6" fill="#FFFFFF" stroke="#B7C8DA" stroke-width="1.2" class="sc-card" />
+  <text x="526" y="108" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="700" fill="#25313A" class="sc-text">A3</text>
+  <text x="526" y="132" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">CPU</text>
+  <text x="662" y="132" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#25313A" class="sc-text">5%</text>
+  <rect x="526" y="138" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="526" y="138" width="10" height="8" rx="4" fill="#327354" class="sc-bar-low" />
+  <text x="526" y="168" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">内存</text>
+  <text x="662" y="168" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#25313A" class="sc-text">5%</text>
+  <rect x="526" y="174" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="526" y="174" width="10" height="8" rx="4" fill="#327354" class="sc-bar-low" />
+  <text x="526" y="206" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52616D" class="sc-muted">近乎空闲</text>
+
+  <!-- 箭头 A -->
+  <line x1="686" y1="154" x2="710" y2="154" stroke="#64748B" stroke-width="1.6" marker-end="url(#sc-arr)" class="sc-arrow" />
+
+  <!-- A 组策略 -->
+  <rect x="718" y="90" width="216" height="56" rx="6" fill="#FFFFFF" stroke="#B7C8DA" stroke-width="1.2" class="sc-strat" />
+  <text x="730" y="113" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" font-weight="600" fill="#25313A" class="sc-text">均衡打散</text>
+  <rect x="876" y="97" width="48" height="22" rx="4" fill="#EEF3F8" stroke="#426B91" stroke-width="1" class="sc-badge-blue" />
+  <text x="900" y="112" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="700" fill="#426B91" class="sc-badge-blue-txt">选 A2</text>
+  <text x="730" y="135" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52616D" class="sc-muted">摊薄负载，减少邻居干扰</text>
+
+  <rect x="718" y="162" width="216" height="56" rx="6" fill="#FFFFFF" stroke="#B7C8DA" stroke-width="1.2" class="sc-strat" />
+  <text x="730" y="185" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" font-weight="600" fill="#25313A" class="sc-text">集中装箱</text>
+  <rect x="876" y="169" width="48" height="22" rx="4" fill="#EEF3F8" stroke="#426B91" stroke-width="1" class="sc-badge-blue" />
+  <text x="900" y="184" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="700" fill="#426B91" class="sc-badge-blue-txt">选 A1</text>
+  <text x="730" y="207" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52616D" class="sc-muted">塞满 A1，让 A2/A3 关机省钱</text>
+
+  <!-- ==================== B 组：资源错配 ==================== -->
+  <rect x="32" y="262" width="916" height="180" rx="8" fill="#F3EFF6" stroke="#786783" stroke-width="1.4" class="sc-row-purple" />
+  <text x="94" y="346" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="17" font-weight="700" fill="#786783" class="sc-purple-accent">B 组</text>
+  <text x="94" y="368" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">资源错配</text>
+
+  <!-- B1 -->
+  <rect x="156" y="282" width="164" height="140" rx="6" fill="#FFFFFF" stroke="#C8BDD1" stroke-width="1.2" class="sc-card" />
+  <text x="170" y="306" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="700" fill="#25313A" class="sc-text">B1</text>
+  <text x="170" y="330" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">CPU</text>
+  <text x="306" y="330" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#926D20" class="sc-bar-high">85%</text>
+  <rect x="170" y="336" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="170" y="336" width="116" height="8" rx="4" fill="#926D20" class="sc-bar-high" />
+  <text x="170" y="366" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">内存</text>
+  <text x="306" y="366" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#25313A" class="sc-text">20%</text>
+  <rect x="170" y="372" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="170" y="372" width="27" height="8" rx="4" fill="#327354" class="sc-bar-low" />
+  <text x="170" y="404" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52616D" class="sc-muted">CPU 紧 · 内存宽裕</text>
+
+  <!-- B2 -->
+  <rect x="334" y="282" width="164" height="140" rx="6" fill="#FFFFFF" stroke="#C8BDD1" stroke-width="1.2" class="sc-card" />
+  <text x="348" y="306" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="700" fill="#25313A" class="sc-text">B2</text>
+  <text x="348" y="330" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">CPU</text>
+  <text x="484" y="330" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#25313A" class="sc-text">20%</text>
+  <rect x="348" y="336" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="348" y="336" width="27" height="8" rx="4" fill="#327354" class="sc-bar-low" />
+  <text x="348" y="366" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">内存</text>
+  <text x="484" y="366" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#926D20" class="sc-bar-high">85%</text>
+  <rect x="348" y="372" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="348" y="372" width="116" height="8" rx="4" fill="#926D20" class="sc-bar-high" />
+  <text x="348" y="404" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52616D" class="sc-muted">内存紧 · CPU 宽裕</text>
+
+  <!-- B3 -->
+  <rect x="512" y="282" width="164" height="140" rx="6" fill="#FFFFFF" stroke="#C8BDD1" stroke-width="1.2" class="sc-card" />
+  <text x="526" y="306" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="700" fill="#25313A" class="sc-text">B3</text>
+  <text x="526" y="330" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">CPU</text>
+  <text x="662" y="330" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#25313A" class="sc-text">55%</text>
+  <rect x="526" y="336" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="526" y="336" width="75" height="8" rx="4" fill="#426B91" class="sc-bar-mid" />
+  <text x="526" y="366" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">内存</text>
+  <text x="662" y="366" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#25313A" class="sc-text">55%</text>
+  <rect x="526" y="372" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="526" y="372" width="75" height="8" rx="4" fill="#426B91" class="sc-bar-mid" />
+  <text x="526" y="404" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52616D" class="sc-muted">两项均处中等水位</text>
+
+  <!-- 箭头 B -->
+  <line x1="686" y1="352" x2="710" y2="352" stroke="#64748B" stroke-width="1.6" marker-end="url(#sc-arr)" class="sc-arrow" />
+
+  <!-- B 组策略 -->
+  <rect x="718" y="282" width="216" height="40" rx="6" fill="#FFFFFF" stroke="#C8BDD1" stroke-width="1.2" class="sc-strat" />
+  <text x="730" y="306" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12.5" font-weight="600" fill="#25313A" class="sc-text">保内存 · 允 CPU 超卖</text>
+  <rect x="876" y="290" width="48" height="24" rx="4" fill="#F3EFF6" stroke="#786783" stroke-width="1" class="sc-badge-purple" />
+  <text x="900" y="306" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="700" fill="#786783" class="sc-badge-purple-txt">选 B1</text>
+
+  <rect x="718" y="332" width="216" height="40" rx="6" fill="#FFFFFF" stroke="#C8BDD1" stroke-width="1.2" class="sc-strat" />
+  <text x="730" y="356" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12.5" font-weight="600" fill="#25313A" class="sc-text">保算力 · CPU 敏感型</text>
+  <rect x="876" y="340" width="48" height="24" rx="4" fill="#F3EFF6" stroke="#786783" stroke-width="1" class="sc-badge-purple" />
+  <text x="900" y="356" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="700" fill="#786783" class="sc-badge-purple-txt">选 B2</text>
+
+  <rect x="718" y="382" width="216" height="40" rx="6" fill="#FFFFFF" stroke="#C8BDD1" stroke-width="1.2" class="sc-strat" />
+  <text x="730" y="406" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12.5" font-weight="600" fill="#25313A" class="sc-text">避短板 · 保守均衡</text>
+  <rect x="876" y="390" width="48" height="24" rx="4" fill="#F3EFF6" stroke="#786783" stroke-width="1" class="sc-badge-purple" />
+  <text x="900" y="406" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="700" fill="#786783" class="sc-badge-purple-txt">选 B3</text>
+
+  <!-- ==================== C 组：缓存冲突 ==================== -->
+  <rect x="32" y="460" width="916" height="180" rx="8" fill="#EDF5F4" stroke="#477C80" stroke-width="1.4" class="sc-row-teal" />
+  <text x="94" y="544" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="17" font-weight="700" fill="#477C80" class="sc-teal-accent">C 组</text>
+  <text x="94" y="566" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">缓存与余量冲突</text>
+
+  <!-- C1 -->
+  <rect x="156" y="480" width="164" height="140" rx="6" fill="#FFFFFF" stroke="#477C80" stroke-width="1.5" class="sc-card-hi-teal" />
+  <text x="170" y="504" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="700" fill="#25313A" class="sc-text">C1</text>
+  <text x="170" y="528" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">CPU</text>
+  <text x="306" y="528" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#926D20" class="sc-bar-high">75%</text>
+  <rect x="170" y="534" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="170" y="534" width="102" height="8" rx="4" fill="#926D20" class="sc-bar-high" />
+  <text x="170" y="564" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">内存</text>
+  <text x="306" y="564" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#926D20" class="sc-bar-high">75%</text>
+  <rect x="170" y="570" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="170" y="570" width="102" height="8" rx="4" fill="#926D20" class="sc-bar-high" />
+  <text x="170" y="602" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" font-weight="600" fill="#327354" class="sc-green-accent">已缓存目标镜像/快照</text>
+
+  <!-- C2 -->
+  <rect x="334" y="480" width="164" height="140" rx="6" fill="#FFFFFF" stroke="#B6D2D4" stroke-width="1.2" class="sc-card" />
+  <text x="348" y="504" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="700" fill="#25313A" class="sc-text">C2</text>
+  <text x="348" y="528" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">CPU</text>
+  <text x="484" y="528" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#25313A" class="sc-text">10%</text>
+  <rect x="348" y="534" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="348" y="534" width="14" height="8" rx="4" fill="#327354" class="sc-bar-low" />
+  <text x="348" y="564" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">内存</text>
+  <text x="484" y="564" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#25313A" class="sc-text">10%</text>
+  <rect x="348" y="570" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="348" y="570" width="14" height="8" rx="4" fill="#327354" class="sc-bar-low" />
+  <text x="348" y="602" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52616D" class="sc-muted">无本地缓存（需拉盘）</text>
+
+  <!-- C3 -->
+  <rect x="512" y="480" width="164" height="140" rx="6" fill="#FFFFFF" stroke="#B6D2D4" stroke-width="1.2" class="sc-card" />
+  <text x="526" y="504" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="700" fill="#25313A" class="sc-text">C3</text>
+  <text x="526" y="528" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">CPU</text>
+  <text x="662" y="528" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#25313A" class="sc-text">15%</text>
+  <rect x="526" y="534" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="526" y="534" width="20" height="8" rx="4" fill="#327354" class="sc-bar-low" />
+  <text x="526" y="564" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="sc-muted">内存</text>
+  <text x="662" y="564" text-anchor="end" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#25313A" class="sc-text">15%</text>
+  <rect x="526" y="570" width="136" height="8" rx="4" fill="#E6ECF2" class="sc-track" />
+  <rect x="526" y="570" width="20" height="8" rx="4" fill="#327354" class="sc-bar-low" />
+  <text x="526" y="602" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52616D" class="sc-muted">无本地缓存（需拉盘）</text>
+
+  <!-- 箭头 C -->
+  <line x1="686" y1="550" x2="710" y2="550" stroke="#64748B" stroke-width="1.6" marker-end="url(#sc-arr)" class="sc-arrow" />
+
+  <!-- C 组策略 -->
+  <rect x="718" y="486" width="216" height="56" rx="6" fill="#FFFFFF" stroke="#B6D2D4" stroke-width="1.2" class="sc-strat" />
+  <text x="730" y="509" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" font-weight="600" fill="#25313A" class="sc-text">启动速度优先</text>
+  <rect x="876" y="493" width="48" height="22" rx="4" fill="#EDF5F4" stroke="#477C80" stroke-width="1" class="sc-badge-teal" />
+  <text x="900" y="508" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="700" fill="#477C80" class="sc-badge-teal-txt">选 C1</text>
+  <text x="730" y="531" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52616D" class="sc-muted">本地 COW 克隆，跳过拉盘</text>
+
+  <rect x="718" y="558" width="216" height="56" rx="6" fill="#FFFFFF" stroke="#B6D2D4" stroke-width="1.2" class="sc-strat" />
+  <text x="730" y="581" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" font-weight="600" fill="#25313A" class="sc-text">运行余量优先</text>
+  <rect x="876" y="565" width="48" height="22" rx="4" fill="#EDF5F4" stroke="#477C80" stroke-width="1" class="sc-badge-teal" />
+  <text x="900" y="580" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="700" fill="#477C80" class="sc-badge-teal-txt">选 C2</text>
+  <text x="730" y="603" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52616D" class="sc-muted">接受拉盘耗时，换空闲机</text>
+</svg>

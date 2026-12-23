@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="620" viewBox="0 0 1240 620" role="img" aria-labelledby="fcs-title fcs-desc">
+  <title id="fcs-title">FCS（Firecracker Sandbox）系统架构</title>
+  <desc id="fcs-desc">展示上游业务系统与 Web 控制台（OIDC / Module Federation）如何调用 FCS Server（沙箱调度、镜像与快照目录、sandbox-proxy 与 Common 治理），驱动多台 KVM 工作节点上的 sandbox-agent、Firecracker microVM、虚拟网络与 COW 磁盘，并在数据面直连镜像源与 S3 快照存储。</desc>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .fcs-canvas { fill: #161B22; }
+      .fcs-title { fill: #E6EDF3; }
+      .fcs-text { fill: #E6EDF3; }
+      .fcs-muted { fill: #9BA7B4; }
+
+      .fcs-zone { fill: #1B2028; stroke: #6E7E91; }
+      .fcs-zone-stack { fill: #161D22; stroke: #466B6F; }
+      .fcs-zone-title { fill: #D0DAE5; }
+
+      .fcs-blue-box { fill: #1A2736; stroke: #7AA6CE; }
+      .fcs-blue-accent { fill: #8AB6DF; }
+      .fcs-blue-line { stroke: #7AA6CE; }
+
+      .fcs-amber-box { fill: #2B2416; stroke: #CFA655; }
+      .fcs-amber-accent { fill: #DFB766; }
+      .fcs-amber-line { stroke: #CFA655; }
+
+      .fcs-teal-box { fill: #18292B; stroke: #76B2B7; }
+      .fcs-teal-card { fill: #1F2630; stroke: #5E9EA3; }
+      .fcs-teal-accent { fill: #85C0C5; }
+      .fcs-teal-line { stroke: #76B2B7; }
+
+      .fcs-purple-box { fill: #241E2B; stroke: #A895B8; }
+      .fcs-purple-accent { fill: #B6A4C7; }
+      .fcs-purple-line { stroke: #A895B8; }
+
+      .fcs-brown-box { fill: #28221C; stroke: #BFA68E; }
+      .fcs-brown-accent { fill: #CDB59E; }
+      .fcs-brown-line { stroke: #BFA68E; }
+
+      .fcs-slate-box { fill: #202630; stroke: #6E7E91; }
+      .fcs-slate-accent { fill: #B7C5D6; }
+      .fcs-slate-line { stroke: #7C8FA6; }
+    }
+  </style>
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#426B91" class="fcs-blue-accent" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#926D20" class="fcs-amber-accent" />
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#477C80" class="fcs-teal-accent" />
+    </marker>
+    <marker id="arr-teal-start" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M10 0 L0 5 L10 10 Z" fill="#477C80" class="fcs-teal-accent" />
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#786783" class="fcs-purple-accent" />
+    </marker>
+    <marker id="arr-brown" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#8A735C" class="fcs-brown-accent" />
+    </marker>
+    <marker id="arr-brown-start" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M10 0 L0 5 L10 10 Z" fill="#8A735C" class="fcs-brown-accent" />
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#5D6E80" class="fcs-slate-accent" />
+    </marker>
+  </defs>
+
+  <rect width="1240" height="620" fill="#FFFFFF" class="fcs-canvas" />
+  <text x="36" y="42" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="22" font-weight="600" fill="#25313A" class="fcs-title">FCS（Firecracker Sandbox）系统架构</text>
+
+  <!-- 左侧：外部集成 / 上游业务 / Web 控制台（三块分开） -->
+  <rect x="36" y="90" width="160" height="86" rx="6" fill="#FBF5E5" stroke="#926D20" stroke-width="1.5" class="fcs-amber-box" />
+  <text x="116" y="124" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#926D20" class="fcs-amber-accent">外部集成</text>
+  <text x="116" y="148" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fcs-muted">OIDC · Module Federation</text>
+
+  <rect x="36" y="206" width="160" height="86" rx="6" fill="#F3EFF6" stroke="#786783" stroke-width="1.6" class="fcs-purple-box" />
+  <text x="116" y="240" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#786783" class="fcs-purple-accent">上游业务系统</text>
+  <text x="116" y="264" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fcs-muted">HAW · 其他服务 / SDK</text>
+
+  <rect x="36" y="322" width="160" height="86" rx="6" fill="#EEF3F8" stroke="#426B91" stroke-width="1.6" class="fcs-blue-box" />
+  <text x="116" y="356" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#426B91" class="fcs-blue-accent">Web 控制台</text>
+  <text x="116" y="380" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fcs-muted">Nuxt SSG · API · CLI</text>
+
+  <!-- 中央：FCS Server（Go 控制面，精炼无冗余） -->
+  <rect x="276" y="72" width="332" height="378" rx="8" fill="#F7F9FB" stroke="#7A8B9C" stroke-width="1.8" class="fcs-zone" />
+  <text x="296" y="102" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="16" font-weight="600" fill="#25313A" class="fcs-zone-title">FCS Server（Go 控制面，无状态）</text>
+
+  <rect x="296" y="118" width="292" height="80" rx="6" fill="#EDF5F4" stroke="#477C80" stroke-width="1.5" class="fcs-teal-box" />
+  <text x="442" y="146" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#477C80" class="fcs-teal-accent">沙箱调度与生命周期</text>
+  <text x="442" y="170" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fcs-muted">节点池水位选机 · 单写锁防双开</text>
+  <text x="442" y="188" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11" fill="#52616D" class="fcs-muted">建 / 停 / 暂停 / 唤醒 / 分叉 · 超时自动休眠</text>
+
+  <rect x="296" y="210" width="292" height="64" rx="6" fill="#EEF3F8" stroke="#426B91" stroke-width="1.4" class="fcs-blue-box" />
+  <text x="442" y="236" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#426B91" class="fcs-blue-accent">镜像与快照目录</text>
+  <text x="442" y="258" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fcs-muted">容器镜像 / VM 盘 · 父子增量快照索引</text>
+
+  <rect x="296" y="286" width="292" height="72" rx="6" fill="#F3EFF6" stroke="#786783" stroke-width="1.5" class="fcs-purple-box" />
+  <text x="442" y="314" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#786783" class="fcs-purple-accent">sandbox-proxy（流量入口）</text>
+  <text x="442" y="338" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fcs-muted">按路由表直连节点 · Exec / 文件 / 端口暴露</text>
+
+  <rect x="296" y="372" width="292" height="60" rx="6" fill="#EEF2F6" stroke="#6E7F91" stroke-width="1.4" class="fcs-slate-box" />
+  <text x="442" y="396" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#475569" class="fcs-slate-accent">Common（通用治理）</text>
+  <text x="442" y="418" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11" fill="#52616D" class="fcs-muted">OIDC / API Key · 多租户配额 · 监控 · 审计 · 清理</text>
+
+  <!-- 右侧：Linux KVM 工作节点（叠层表示多台，展开单节点内部工作方式） -->
+  <rect x="716" y="64" width="496" height="386" rx="8" fill="#F2F7F7" stroke="#9BB9BC" stroke-width="1.2" class="fcs-zone-stack" />
+  <rect x="708" y="72" width="496" height="378" rx="8" fill="#F5F9F9" stroke="#477C80" stroke-width="1.8" class="fcs-zone" />
+  <text x="728" y="102" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="16" font-weight="600" fill="#477C80" class="fcs-teal-accent">Linux KVM 工作节点（多台自注册扩展）</text>
+
+  <!-- 节点左列：sandbox-agent -->
+  <rect x="728" y="118" width="166" height="314" rx="6" fill="#FFFFFF" stroke="#477C80" stroke-width="1.5" class="fcs-teal-card" />
+  <text x="811" y="152" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#477C80" class="fcs-teal-accent">sandbox-agent</text>
+  <text x="811" y="176" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fcs-muted">节点守护进程</text>
+  <line x1="748" y1="196" x2="874" y2="196" stroke="#D5E3E4" stroke-width="1" />
+  <text x="811" y="224" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fcs-muted">1. 自注册与上报水位</text>
+  <text x="811" y="254" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fcs-muted">2. 拉镜像并转 ext4</text>
+  <text x="811" y="284" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fcs-muted">3. 启停与冻结 VM</text>
+  <text x="811" y="314" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fcs-muted">4. 转发 Exec / 端口</text>
+  <text x="811" y="344" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fcs-muted">5. 配虚拟网卡/白名单</text>
+  <text x="811" y="374" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fcs-muted">6. 推拉增量快照</text>
+
+  <!-- 节点右列：Firecracker microVM + 虚拟网络 + COW 磁盘 -->
+  <rect x="962" y="118" width="222" height="136" rx="6" fill="#EDF5F4" stroke="#477C80" stroke-width="1.6" class="fcs-teal-box" />
+  <text x="1073" y="148" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#477C80" class="fcs-teal-accent">Firecracker microVM</text>
+  <text x="1073" y="172" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fcs-muted">独立内核 · 原生内存快照</text>
+  <rect x="982" y="190" width="182" height="46" rx="4" fill="#FFFFFF" stroke="#786783" stroke-width="1.3" class="fcs-teal-card" />
+  <text x="1073" y="218" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#786783" class="fcs-purple-accent">VM 轻进程（Exec / 文件）</text>
+
+  <rect x="962" y="274" width="222" height="70" rx="5" fill="#EEF2F6" stroke="#6E7F91" stroke-width="1.4" class="fcs-slate-box" />
+  <text x="1073" y="302" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" font-weight="600" fill="#475569" class="fcs-slate-accent">虚拟网络（Bridge / TAP）</text>
+  <text x="1073" y="324" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11" fill="#52616D" class="fcs-muted">独立 IP · 端口转发 · nftables 白名单</text>
+
+  <rect x="962" y="362" width="222" height="70" rx="5" fill="#F6F1EB" stroke="#8A735C" stroke-width="1.4" class="fcs-brown-box" />
+  <text x="1073" y="390" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" font-weight="600" fill="#8A735C" class="fcs-brown-accent">COW 磁盘（ZFS / Btrfs）</text>
+  <text x="1073" y="412" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11" fill="#52616D" class="fcs-muted">只读基础盘 + 增量盘 · 内存快照</text>
+
+  <!-- 底部：持久化存储与外部镜像源 -->
+  <rect x="276" y="508" width="332" height="76" rx="6" fill="#EEF2F6" stroke="#6E7F91" stroke-width="1.5" class="fcs-slate-box" />
+  <text x="442" y="538" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#475569" class="fcs-slate-accent">PostgreSQL</text>
+  <text x="442" y="562" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fcs-muted">节点水位 · 路由表 · 单写锁 · 快照索引 · 租户配额</text>
+
+  <rect x="708" y="508" width="236" height="76" rx="6" fill="#EEF3F8" stroke="#426B91" stroke-width="1.5" class="fcs-blue-box" />
+  <text x="826" y="538" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#426B91" class="fcs-blue-accent">镜像源（双格式）</text>
+  <text x="826" y="562" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fcs-muted">容器镜像（自动转盘） · VM 裸盘</text>
+
+  <rect x="968" y="508" width="236" height="76" rx="6" fill="#F6F1EB" stroke="#8A735C" stroke-width="1.5" class="fcs-brown-box" />
+  <text x="1086" y="538" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#8A735C" class="fcs-brown-accent">快照存储（Garage S3）</text>
+  <text x="1086" y="562" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fcs-muted">磁盘增量流 + 内存快照（可换分布式）</text>
+
+  <!-- 左侧连线 -->
+  <path d="M196 133 L276 133" fill="none" stroke="#926D20" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr-amber)" class="fcs-amber-line" />
+  <text x="236" y="123" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#926D20" class="fcs-amber-accent">宿主集成</text>
+
+  <path d="M196 249 L276 249" fill="none" stroke="#786783" stroke-width="1.6" marker-end="url(#arr-purple)" class="fcs-purple-line" />
+  <text x="236" y="239" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#786783" class="fcs-purple-accent">REST / SDK</text>
+
+  <path d="M196 365 L276 365" fill="none" stroke="#426B91" stroke-width="1.6" marker-end="url(#arr-blue)" class="fcs-blue-line" />
+  <text x="236" y="355" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#426B91" class="fcs-blue-accent">HTTPS</text>
+
+  <!-- 控制面 <-> 节点连线 -->
+  <path d="M588 158 L728 158" fill="none" stroke="#477C80" stroke-width="1.6" marker-start="url(#arr-teal-start)" marker-end="url(#arr-teal)" class="fcs-teal-line" />
+  <text x="658" y="148" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#477C80" class="fcs-teal-accent">调度 / 心跳</text>
+
+  <path d="M588 322 L728 322" fill="none" stroke="#786783" stroke-width="1.6" marker-end="url(#arr-purple)" class="fcs-purple-line" />
+  <text x="658" y="312" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#786783" class="fcs-purple-accent">代理转发</text>
+
+  <!-- 节点内部连线 -->
+  <path d="M894 158 L962 158" fill="none" stroke="#477C80" stroke-width="1.5" marker-end="url(#arr-teal)" class="fcs-teal-line" />
+  <text x="928" y="148" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11" fill="#477C80" class="fcs-teal-accent">启停/冻结</text>
+
+  <path d="M894 213 L982 213" fill="none" stroke="#786783" stroke-width="1.5" marker-end="url(#arr-purple)" class="fcs-purple-line" />
+  <text x="928" y="203" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11" fill="#786783" class="fcs-purple-accent">vsock</text>
+
+  <path d="M894 309 L962 309" fill="none" stroke="#5D6E80" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-slate)" class="fcs-slate-line" />
+  <path d="M894 397 L962 397" fill="none" stroke="#8A735C" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-brown)" class="fcs-brown-line" />
+  <path d="M1073 254 L1073 274" fill="none" stroke="#5D6E80" stroke-width="1.4" marker-end="url(#arr-slate)" class="fcs-slate-line" />
+
+  <!-- 底部连线 -->
+  <path d="M442 450 L442 508" fill="none" stroke="#5D6E80" stroke-width="1.6" marker-end="url(#arr-slate)" class="fcs-slate-line" />
+  <text x="454" y="484" text-anchor="start" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#5D6E80" class="fcs-slate-accent">状态读写</text>
+
+  <path d="M811 508 L811 432" fill="none" stroke="#426B91" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arr-blue)" class="fcs-blue-line" />
+  <text x="822" y="484" text-anchor="start" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#426B91" class="fcs-blue-accent">拉取基础盘</text>
+
+  <path d="M1086 432 L1086 508" fill="none" stroke="#8A735C" stroke-width="1.6" stroke-dasharray="5 4" marker-start="url(#arr-brown-start)" marker-end="url(#arr-brown)" class="fcs-brown-line" />
+  <text x="1098" y="484" text-anchor="start" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#8A735C" class="fcs-brown-accent">推拉增量快照</text>
+</svg>

@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="600" viewBox="0 0 980 600" role="img" aria-labelledby="fc-arch-title fc-arch-desc">
+  <title id="fc-arch-title">Firecracker 内部架构</title>
+  <desc id="fc-arch-desc">纵向分层展示 Firecracker 的信任边界与内部组件：顶层为运行在 Non-Root 模式的 microVM，中层为受 Jailer 与逐线程 seccomp 约束的 Firecracker 进程（API 线程、VMM 线程与极简 virtio 设备、vCPU 线程），底层为宿主机 I/O 与快照后端以及 Linux 内核 KVM。</desc>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .fc-canvas { fill: #161B22; }
+      .fc-title { fill: #E6EDF3; }
+      .fc-text { fill: #E6EDF3; }
+      .fc-muted { fill: #9BA7B4; }
+
+      .fc-jailer { fill: #1B2028; stroke: #8B9BB0; }
+      .fc-proc { fill: #161D22; stroke: #5E9EA3; }
+      .fc-zone-title { fill: #D0DAE5; }
+
+      .fc-blue-box { fill: #1A2736; stroke: #7AA6CE; }
+      .fc-blue-accent { fill: #8AB6DF; }
+      .fc-blue-line { stroke: #7AA6CE; }
+
+      .fc-teal-box { fill: #18292B; stroke: #76B2B7; }
+      .fc-teal-card { fill: #1F2630; stroke: #5E9EA3; }
+      .fc-teal-accent { fill: #85C0C5; }
+      .fc-teal-line { stroke: #76B2B7; }
+
+      .fc-purple-box { fill: #241E2B; stroke: #A895B8; }
+      .fc-purple-card { fill: #1F1B26; stroke: #9482A8; }
+      .fc-purple-accent { fill: #B6A4C7; }
+      .fc-purple-line { stroke: #A895B8; }
+
+      .fc-amber-box { fill: #2B2416; stroke: #CFA655; }
+      .fc-amber-accent { fill: #DFB766; }
+      .fc-amber-line { stroke: #CFA655; }
+
+      .fc-slate-box { fill: #202630; stroke: #6E7E91; }
+      .fc-slate-accent { fill: #B7C5D6; }
+    }
+  </style>
+  <defs>
+    <marker id="fc-arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#426B91" class="fc-blue-accent" />
+    </marker>
+    <marker id="fc-arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#477C80" class="fc-teal-accent" />
+    </marker>
+    <marker id="fc-arr-teal-start" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M10 0 L0 5 L10 10 Z" fill="#477C80" class="fc-teal-accent" />
+    </marker>
+    <marker id="fc-arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#786783" class="fc-purple-accent" />
+    </marker>
+    <marker id="fc-arr-purple-start" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M10 0 L0 5 L10 10 Z" fill="#786783" class="fc-purple-accent" />
+    </marker>
+    <marker id="fc-arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#926D20" class="fc-amber-accent" />
+    </marker>
+    <marker id="fc-arr-amber-start" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M10 0 L0 5 L10 10 Z" fill="#926D20" class="fc-amber-accent" />
+    </marker>
+  </defs>
+
+  <rect width="980" height="600" fill="#FFFFFF" class="fc-canvas" />
+  <text x="32" y="40" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="22" font-weight="600" fill="#25313A" class="fc-title">Firecracker 内部架构</text>
+
+  <!-- 第 1 层：microVM（Guest） -->
+  <rect x="32" y="62" width="916" height="104" rx="8" fill="#F3EFF6" stroke="#786783" stroke-width="1.6" class="fc-purple-box" />
+  <text x="52" y="87" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#786783" class="fc-purple-accent">microVM（Guest · Non-Root 模式）</text>
+
+  <rect x="52" y="100" width="276" height="52" rx="5" fill="#FFFFFF" stroke="#786783" stroke-width="1.2" class="fc-purple-card" />
+  <text x="190" y="123" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#25313A" class="fc-text">用户态进程</text>
+  <text x="190" y="142" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52616D" class="fc-muted">业务代码 · dockerd · guest-agent</text>
+
+  <rect x="352" y="100" width="276" height="52" rx="5" fill="#FFFFFF" stroke="#786783" stroke-width="1.2" class="fc-purple-card" />
+  <text x="490" y="123" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#786783" class="fc-purple-accent">独立 Linux 内核（vmlinux）</text>
+  <text x="490" y="142" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52616D" class="fc-muted">Direct Boot · 跳过 BIOS</text>
+
+  <rect x="652" y="100" width="276" height="52" rx="5" fill="#FFFFFF" stroke="#786783" stroke-width="1.2" class="fc-purple-card" />
+  <text x="790" y="123" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#25313A" class="fc-text">Guest 物理内存（mmap）</text>
+  <text x="790" y="142" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="11.5" fill="#52616D" class="fc-muted">按需分页 · 脏页追踪</text>
+
+  <!-- 第 2 层：Jailer 隔离边界 + Firecracker 进程 -->
+  <rect x="32" y="212" width="916" height="248" rx="8" fill="#F7F9FB" stroke="#7A8B9C" stroke-width="1.8" stroke-dasharray="6 4" class="fc-jailer" />
+  <text x="52" y="236" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13.5" font-weight="600" fill="#25313A" class="fc-zone-title">Jailer（chroot · namespace · cgroup · 降权）</text>
+
+  <rect x="52" y="250" width="876" height="194" rx="8" fill="#F5F9F9" stroke="#477C80" stroke-width="1.6" class="fc-proc" />
+  <text x="72" y="274" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13.5" font-weight="600" fill="#477C80" class="fc-teal-accent">Firecracker 进程（一机一进程 · 逐线程 seccomp）</text>
+
+  <!-- 列 1：API 线程 -->
+  <rect x="72" y="294" width="168" height="132" rx="6" fill="#EEF3F8" stroke="#426B91" stroke-width="1.5" class="fc-blue-box" />
+  <text x="156" y="338" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#426B91" class="fc-blue-accent">API 线程</text>
+  <text x="156" y="364" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#52616D" class="fc-muted">Unix Socket HTTP</text>
+  <text x="156" y="388" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fc-muted">配置 · 启停 · 快照</text>
+
+  <!-- 列 2：VMM 线程 + 极简 virtio 设备 -->
+  <rect x="282" y="294" width="376" height="132" rx="6" fill="#EDF5F4" stroke="#477C80" stroke-width="1.5" class="fc-teal-box" />
+  <text x="298" y="317" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13.5" font-weight="600" fill="#477C80" class="fc-teal-accent">VMM 线程（epoll · 限速）&amp; 极简 virtio 设备</text>
+
+  <rect x="298" y="330" width="166" height="38" rx="5" fill="#FFFFFF" stroke="#477C80" stroke-width="1.2" class="fc-teal-card" />
+  <text x="381" y="354" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="12.5" font-weight="600" fill="#477C80" class="fc-teal-accent">virtio-blk 硬盘</text>
+
+  <rect x="476" y="330" width="166" height="38" rx="5" fill="#FFFFFF" stroke="#477C80" stroke-width="1.2" class="fc-teal-card" />
+  <text x="559" y="354" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="12.5" font-weight="600" fill="#477C80" class="fc-teal-accent">virtio-net 网卡</text>
+
+  <rect x="298" y="376" width="166" height="38" rx="5" fill="#FFFFFF" stroke="#477C80" stroke-width="1.2" class="fc-teal-card" />
+  <text x="381" y="400" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="12.5" font-weight="600" fill="#477C80" class="fc-teal-accent">virtio-vsock 管道</text>
+
+  <rect x="476" y="376" width="166" height="38" rx="5" fill="#FFFFFF" stroke="#477C80" stroke-width="1.2" class="fc-teal-card" />
+  <text x="559" y="400" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="12.5" font-weight="600" fill="#477C80" class="fc-teal-accent">ttyS0 串口</text>
+
+  <!-- 列 3：vCPU 线程 -->
+  <rect x="698" y="294" width="210" height="132" rx="6" fill="#FBF5E5" stroke="#926D20" stroke-width="1.5" class="fc-amber-box" />
+  <text x="803" y="338" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#926D20" class="fc-amber-accent">vCPU 线程 × N</text>
+  <text x="803" y="364" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#52616D" class="fc-muted">ioctl(KVM_RUN)</text>
+  <text x="803" y="388" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fc-muted">每核独立运行循环</text>
+
+  <!-- 第 3 层：宿主机内核与后端 -->
+  <rect x="32" y="510" width="626" height="64" rx="6" fill="#EEF2F6" stroke="#6E7F91" stroke-width="1.5" class="fc-slate-box" />
+  <text x="345" y="537" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#475569" class="fc-slate-accent">宿主机 I/O 与快照后端</text>
+  <text x="345" y="559" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="12" fill="#52616D" class="fc-muted">rootfs.ext4 · TAP 网卡 · vsock.sock · vmstate / mem 快照</text>
+
+  <rect x="682" y="510" width="266" height="64" rx="6" fill="#FBF5E5" stroke="#926D20" stroke-width="1.6" class="fc-amber-box" />
+  <text x="815" y="537" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#926D20" class="fc-amber-accent">宿主机内核 · KVM</text>
+  <text x="815" y="559" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#52616D" class="fc-muted">/dev/kvm · VT-x · EPT 页表</text>
+
+  <!-- 水平连线：API 线程 -> VMM 线程 -->
+  <line x1="240" y1="360" x2="280" y2="360" stroke="#426B91" stroke-width="1.8" marker-end="url(#fc-arr-blue)" class="fc-blue-line" />
+
+  <!-- 垂直连线 1：microVM <-> VMM/virtio -->
+  <line x1="470" y1="168" x2="470" y2="292" stroke="#786783" stroke-width="1.8" marker-start="url(#fc-arr-purple-start)" marker-end="url(#fc-arr-purple)" class="fc-purple-line" />
+  <text x="482" y="196" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#786783" class="fc-purple-accent">virtio 共享队列</text>
+
+  <!-- 垂直连线 2：microVM <-> vCPU 线程 -->
+  <line x1="803" y1="168" x2="803" y2="292" stroke="#926D20" stroke-width="1.8" marker-start="url(#fc-arr-amber-start)" marker-end="url(#fc-arr-amber)" class="fc-amber-line" />
+  <text x="815" y="196" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#926D20" class="fc-amber-accent">Guest 指令执行</text>
+
+  <!-- 垂直连线 3：VMM/virtio <-> 宿主机 I/O 与快照后端 -->
+  <line x1="470" y1="428" x2="470" y2="508" stroke="#477C80" stroke-width="1.8" marker-start="url(#fc-arr-teal-start)" marker-end="url(#fc-arr-teal)" class="fc-teal-line" />
+  <text x="482" y="490" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#477C80" class="fc-teal-accent">块 / 网卡 / 管道 / 快照</text>
+
+  <!-- 垂直双线 4：vCPU 线程 <-> KVM -->
+  <line x1="789" y1="426" x2="789" y2="508" stroke="#926D20" stroke-width="1.8" marker-end="url(#fc-arr-amber)" class="fc-amber-line" />
+  <line x1="817" y1="510" x2="817" y2="428" stroke="#926D20" stroke-width="1.8" marker-end="url(#fc-arr-amber)" class="fc-amber-line" />
+  <text x="779" y="490" text-anchor="end" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#926D20" class="fc-amber-accent">KVM_RUN</text>
+  <text x="827" y="490" text-anchor="start" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#926D20" class="fc-amber-accent">VM-Exit</text>
+</svg>
